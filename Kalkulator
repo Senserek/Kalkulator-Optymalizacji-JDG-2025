@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator PIT/ZUS 2025 - Minimalistyczne Finanse</title>
+    <!-- Ładowanie Tailwind CSS dla szybkiej stylizacji -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Użycie czcionki Inter dla estetyki */
+        :root {
+            --color-primary: #047857; /* Ciemna zieleń - Akcent Minimalistyczne Finanse */
+            --color-secondary: #f0fdf4; /* Jasne tło */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-secondary);
+        }
+        .input-field {
+            @apply w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:border-green-500 focus:ring-1 focus:ring-green-500 transition duration-150;
+        }
+        .btn-calculate {
+            @apply w-full py-3 px-4 bg-primary text-white font-bold rounded-lg shadow-lg hover:bg-green-700 transition duration-200 ease-in-out;
+        }
+        .card {
+            @apply bg-white p-6 md:p-8 rounded-xl shadow-2xl border-t-4 border-primary;
+        }
+        #ryczalt-rates {
+            display: none; /* Domyślnie ukryte */
+        }
+        /* Style dla tabeli wyników */
+        .results-table th, .results-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .results-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+        }
+        .highlight-min {
+            background-color: #d1fae5; /* Jasnozielone podświetlenie */
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-start justify-center p-4 md:p-8">
+
+    <div class="max-w-4xl w-full mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">Kalkulator Optymalizacji JDG 2025</h1>
+            <p class="text-xl text-gray-600">PIT, ZUS, Składka Zdrowotna - Porównaj formy opodatkowania w kilka sekund.</p>
+        </header>
+
+        <div id="calculator-app" class="card grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- SEKCJA INPUTÓW -->
+            <div id="inputs-section">
+                <h2 class="text-2xl font-semibold mb-6 text-gray-800">1. Twoje Dane Finansowe</h2>
+
+                <div class="space-y-4">
+                    <!-- Roczny Przychód Brutto -->
+                    <div>
+                        <label for="gross-revenue" class="block text-sm font-medium text-gray-700 mb-1">Roczny Przychód Brutto (PLN)</label>
+                        <input type="number" id="gross-revenue" value="150000" class="input-field" placeholder="Np. 150000" required>
+                    </div>
+
+                    <!-- Roczne Koszty Uzyskania Przychodu (bez ZUS/Zdrowotnej) -->
+                    <div>
+                        <label for="annual-costs" class="block text-sm font-medium text-gray-700 mb-1">Roczne Koszty Uzyskania Przychodu (PLN, bez ZUS)</label>
+                        <input type="number" id="annual-costs" value="20000" class="input-field" placeholder="Np. 20000">
+                    </div>
+
+                    <!-- Forma Opodatkowania -->
+                    <div class="pt-2">
+                        <label class="block text-base font-medium text-gray-900 mb-3">2. Wybierz Formę Opodatkowania</label>
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="tax-form" value="skala" class="form-radio h-4 w-4 text-green-600 border-gray-300" checked>
+                                <span class="text-gray-700">Skala Podatkowa (Zasady Ogólne)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="tax-form" value="liniowy" class="form-radio h-4 w-4 text-green-600 border-gray-300">
+                                <span class="text-gray-700">Podatek Liniowy (19%)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="tax-form" value="ryczalt" class="form-radio h-4 w-4 text-green-600 border-gray-300">
+                                <span class="text-gray-700">Ryczałt od Przychodów Ewidencjonowanych</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Stawki Ryczałtu (tylko dla Ryczałtu) -->
+                    <div id="ryczalt-rates" class="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <label for="ryczalt-rate" class="block text-sm font-medium text-gray-700 mb-2">Stawka Ryczałtu (%):</label>
+                        <select id="ryczalt-rate" class="input-field">
+                            <option value="0.17">17% (Usługi informatyczne, doradztwo)</option>
+                            <option value="0.15">15% (Niektóre usługi finansowe/prawne)</option>
+                            <option value="0.12">12% (Usługi IT związane z oprogramowaniem)</option>
+                            <option value="0.085" selected>8.5% (Wynajem, niektóre usługi budowlane)</option>
+                            <option value="0.055">5.5% (Działalność wytwórcza, budowlana)</option>
+                            <option value="0.03">3% (Gastronomia, handel)</option>
+                            <option value="0.02">2% (Sprzedaż towarów i usług z własnego wytwarzania)</option>
+                        </select>
+                    </div>
+
+                    <button onclick="calculate()" class="btn-calculate mt-6">
+                        OBLICZ OPTYMALIZACJĘ 2025
+                    </button>
+                </div>
+            </div>
+
+            <!-- SEKCJA WYNIKÓW I WIZUALIZACJI -->
+            <div id="results-section" class="pt-6 lg:pt-0">
+                <h2 class="text-2xl font-semibold mb-6 text-gray-800">2. Wyniki Symulacji i Porównanie</h2>
+
+                <div id="results-container" class="space-y-6">
+                    <!-- Wykres Canvas -->
+                    <div class="p-4 border border-gray-200 rounded-lg shadow-md">
+                        <h3 class="text-lg font-medium mb-3 text-gray-700">Porównanie Obciążeń (Canvas)</h3>
+                        <canvas id="comparison-chart" class="w-full h-64"></canvas>
+                    </div>
+
+                    <!-- Tabela Wyników -->
+                    <div class="overflow-x-auto">
+                        <table id="results-table" class="results-table w-full border-collapse rounded-lg overflow-hidden hidden">
+                            <thead>
+                                <tr>
+                                    <th>Forma Opodatkowania</th>
+                                    <th>Całkowite Obciążenie</th>
+                                    <th>Roczny PIT</th>
+                                    <th>Składka Zdrowotna</th>
+                                    <th>Dochód Netto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                        <p id="error-message" class="text-red-500 hidden mt-4"></p>
+                        <p id="initial-message" class="text-gray-500 mt-4 p-4 bg-yellow-50 rounded-lg">Wprowadź dane i kliknij "OBLICZ", aby zobaczyć pełną symulację i porównanie.</p>
+                    </div>
+
+                    <!-- CTA - Wymagania Promptu -->
+                    <div class="mt-8 pt-6 border-t border-gray-200 space-y-4">
+                        <p class="text-lg font-bold text-primary">Interesują Cię realne oszczędności?</p>
+                        <div class="space-y-2">
+                            <!-- CTA Poziom 1 (Darmowy Zasób) -->
+                            <a href="#" class="block text-center py-3 px-4 bg-green-100 text-primary border border-primary rounded-lg font-semibold hover:bg-green-200 transition duration-150">
+                                POBIERZ DARMOWĄ CHECKLISTĘ: 10 Kroków do Bezbolesnego KSeF w 2025!
+                            </a>
+                            <!-- CTA Poziom 2 (Usługa Płatna) -->
+                            <a href="minimalistycznefinanse.pl/kontakt" class="block text-center py-3 px-4 bg-primary text-white rounded-lg font-semibold shadow-md hover:bg-green-700 transition duration-150">
+                                Zleć nam indywidualną, płatną symulację opłacalności wyboru formy opodatkowania na 2026 r.
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- STAŁE PROGNOZOWANE NA 2025 R. (Uproszczone) ---
+        // WAŻNE: Wartości te są uproszczone/prognozowane. W prawdziwej aplikacji należy je regularnie aktualizować.
+        const CONSTANTS = {
+            // ZUS Społeczny (Emerytalne, Rentowe, Chorobowe, Wypadkowe, FP) - Pełny ZUS roczny (np. 12 x 1600 PLN)
+            ANNUAL_ZUS_SOCIAL: 19200, 
+            
+            // Kwota Wolna od Podatku (Skala)
+            TAX_FREE_AMOUNT: 30000, 
+
+            // Progi Skali Podatkowej
+            TAX_SCALE_THRESHOLD: 120000,
+            TAX_SCALE_RATE_LOWER: 0.12, // 12%
+            TAX_SCALE_RATE_UPPER: 0.32, // 32%
+
+            // Podatek Liniowy
+            TAX_LINEAR_RATE: 0.19, // 19%
+
+            // Podstawa Składki Zdrowotnej Ryczałt (Rocznie - prognozowane 100% przeciętnego wynagrodzenia to np. 90 000 PLN)
+            R_BASE_1: 54000, // ZMIANA: Zmieniono R-BASE-1 na R_BASE_1 (60% pr. wynagrodzenia)
+            R_BASE_2: 90000, // ZMIANA: Zmieniono R-BASE-2 na R_BASE_2 (100% pr. wynagrodzenia)
+            R_BASE_3: 162000, // ZMIANA: Zmieniono R-BASE-3 na R_BASE_3 (180% pr. wynagrodzenia)
+            HEALTH_RATE: 0.09, // 9% składka zdrowotna na ryczałcie (od podstawy)
+            HEALTH_RATE_LINEAR: 0.049, // 4.9% składka zdrowotna na liniowym
+        };
+
+        const ryczaltRatesSelect = document.getElementById('ryczalt-rate');
+        const ryczaltRatesDiv = document.getElementById('ryczalt-rates');
+        const resultsTableBody = document.querySelector('#results-table tbody');
+        const resultsTable = document.getElementById('results-table');
+        const errorMessage = document.getElementById('error-message');
+        const initialMessage = document.getElementById('initial-message');
+        const canvas = document.getElementById('comparison-chart');
+        const ctx = canvas.getContext('2d');
+
+        // Funkcja do pokazywania/ukrywania pola stawki ryczałtu
+        document.querySelectorAll('input[name="tax-form"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'ryczalt') {
+                    ryczaltRatesDiv.style.display = 'block';
+                } else {
+                    ryczaltRatesDiv.style.display = 'none';
+                }
+            });
+        });
+        
+        // --- FUNKCJE OBLICZENIOWE DLA POSZCZEGÓLNYCH FORM ---
+
+        /**
+         * Oblicza obciążenia dla Skali Podatkowej (Zasady Ogólne).
+         * @param {number} revenue - Roczny Przychód Brutto
+         * @param {number} costs - Roczne Koszty Uzyskania Przychodu (bez ZUS/Zdrowotnej)
+         * @param {number} zusSocial - Roczny ZUS Społeczny
+         * @returns {Object} Wyniki: totalBurden, pit, health, netIncome
+         */
+        function calculateSkala(revenue, costs, zusSocial) {
+            // 1. Podstawa do Składki Zdrowotnej (Dochód)
+            const income = revenue - costs - zusSocial;
+            const healthContribution = income * CONSTANTS.HEALTH_RATE;
+
+            // 2. Podstawa Opodatkowania (Dochód minus ZUS Społeczny odliczany od dochodu)
+            let taxBase = income; // W tej uproszczonej wersji zakładamy, że pełny ZUS jest kosztem
+
+            // 3. Obliczenie PIT (Skala Podatkowa)
+            let annualPIT = 0;
+            if (taxBase > CONSTANTS.TAX_FREE_AMOUNT) {
+                const taxableAmount = taxBase - CONSTANTS.TAX_FREE_AMOUNT;
+                
+                if (taxableAmount <= CONSTANTS.TAX_SCALE_THRESHOLD) {
+                    annualPIT = taxableAmount * CONSTANTS.TAX_SCALE_RATE_LOWER;
+                } else {
+                    // PIT za pierwszy próg
+                    annualPIT = CONSTANTS.TAX_SCALE_THRESHOLD * CONSTANTS.TAX_SCALE_RATE_LOWER;
+                    // PIT za kwotę ponad próg
+                    annualPIT += (taxableAmount - CONSTANTS.TAX_SCALE_THRESHOLD) * CONSTANTS.TAX_SCALE_RATE_UPPER;
+                }
+            }
+            
+            // 4. Całkowite Obciążenie i Dochód Netto
+            const totalBurden = zusSocial + healthContribution + annualPIT;
+            const netIncome = revenue - costs - totalBurden;
+
+            return { totalBurden, pit: annualPIT, health: healthContribution, zusSocial, netIncome, form: 'Skala Podatkowa' };
+        }
+
+
+        /**
+         * Oblicza obciążenia dla Podatku Liniowego (19%).
+         * @param {number} revenue - Roczny Przychód Brutto
+         * @param {number} costs - Roczne Koszty Uzyskania Przychodu (bez ZUS/Zdrowotnej)
+         * @param {number} zusSocial - Roczny ZUS Społeczny
+         * @returns {Object} Wyniki: totalBurden, pit, health, netIncome
+         */
+        function calculateLiniowy(revenue, costs, zusSocial) {
+            // 1. Podstawa do Składki Zdrowotnej (Dochód)
+            const income = revenue - costs - zusSocial;
+            const healthContribution = income * CONSTANTS.HEALTH_RATE_LINEAR;
+            // W tej uproszczonej wersji nie uwzględniamy limitu odliczenia składki zdrowotnej
+
+            // 2. Podstawa Opodatkowania (Dochód)
+            const taxBase = income;
+
+            // 3. Obliczenie PIT (Podatek Liniowy 19%)
+            const annualPIT = taxBase > 0 ? taxBase * CONSTANTS.TAX_LINEAR_RATE : 0;
+            
+            // 4. Całkowite Obciążenie i Dochód Netto
+            const totalBurden = zusSocial + healthContribution + annualPIT;
+            const netIncome = revenue - costs - totalBurden;
+
+            return { totalBurden, pit: annualPIT, health: healthContribution, zusSocial, netIncome, form: 'Podatek Liniowy' };
+        }
+
+        /**
+         * Oblicza obciążenia dla Ryczałtu od Przychodów Ewidencjonowanych.
+         * @param {number} revenue - Roczny Przychód Brutto
+         * @param {number} zusSocial - Roczny ZUS Społeczny
+         * @param {number} ryczaltRate - Stawka Ryczałtu
+         * @returns {Object} Wyniki: totalBurden, pit, health, netIncome
+         */
+        function calculateRyczalt(revenue, zusSocial, ryczaltRate) {
+            // 1. Podstawa do Składki Zdrowotnej (3 progi zależne od PRZYCHODU)
+            let healthBase;
+            if (revenue < 60000) {
+                healthBase = CONSTANTS.R_BASE_1; // Użycie R_BASE_1
+            } else if (revenue >= 60000 && revenue <= 300000) {
+                healthBase = CONSTANTS.R_BASE_2; // Użycie R_BASE_2
+            } else {
+                healthBase = CONSTANTS.R_BASE_3; // Użycie R_BASE_3
+            }
+            const healthContribution = healthBase * CONSTANTS.HEALTH_RATE;
+
+            // 2. Obliczenie Podatku (Ryczałt)
+            // Koszty uzyskania przychodu nie mają znaczenia!
+            const annualPIT = revenue * ryczaltRate;
+            
+            // 3. Całkowite Obciążenie i Dochód Netto
+            const totalBurden = zusSocial + healthContribution + annualPIT;
+            const netIncome = revenue - zusSocial - totalBurden; // Dochód Netto = Przychód - Obciążenia - ZUS Społeczny
+
+            return { totalBurden, pit: annualPIT, health: healthContribution, zusSocial, netIncome, form: `Ryczałt (${(ryczaltRate * 100).toFixed(1)}%)` };
+        }
+
+
+        // --- GŁÓWNA LOGIKA KALKULATORA ---
+
+        function calculate() {
+            errorMessage.classList.add('hidden');
+            initialMessage.classList.add('hidden');
+            resultsTable.classList.add('hidden');
+
+            const revenueInput = document.getElementById('gross-revenue').value;
+            const costsInput = document.getElementById('annual-costs').value;
+            const selectedForm = document.querySelector('input[name="tax-form"]:checked').value;
+            const ryczaltRate = parseFloat(ryczaltRatesSelect.value);
+
+            const revenue = parseFloat(revenueInput);
+            const costs = parseFloat(costsInput);
+            const zusSocial = CONSTANTS.ANNUAL_ZUS_SOCIAL;
+
+            if (isNaN(revenue) || revenue <= 0 || isNaN(costs) || costs < 0) {
+                errorMessage.textContent = 'Proszę wprowadzić poprawne wartości przychodu (dodatnia liczba) i kosztów (nieujemna liczba).';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+            
+            // 1. Oblicz wszystkie 3 formy
+            const results = [];
+            results.push(calculateSkala(revenue, costs, zusSocial));
+            results.push(calculateLiniowy(revenue, costs, zusSocial));
+            // Ryczałt jest liczony z wybraną stawką
+            results.push(calculateRyczalt(revenue, zusSocial, ryczaltRate));
+
+            // 2. Znajdź najniższe obciążenie
+            let minBurden = Infinity;
+            let minResult = null;
+            
+            results.forEach(res => {
+                if (res.totalBurden < minBurden) {
+                    minBurden = res.totalBurden;
+                    minResult = res;
+                }
+            });
+
+            // 3. Wyświetl wyniki w tabeli
+            renderResults(results, minResult);
+
+            // 4. Narysuj wykres porównawczy
+            drawChart(results, selectedForm, minResult);
+        }
+
+        /**
+         * Renderuje tabelę wyników.
+         */
+        function renderResults(results, minResult) {
+            resultsTableBody.innerHTML = '';
+            
+            results.forEach(res => {
+                const isMin = res === minResult;
+                const row = resultsTableBody.insertRow();
+                row.className = isMin ? 'highlight-min' : 'text-gray-700';
+                
+                // Helper to format currency
+                const format = (value) => value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + ' PLN';
+
+                row.insertCell().textContent = res.form;
+                row.insertCell().textContent = format(res.totalBurden);
+                row.insertCell().textContent = format(res.pit);
+                row.insertCell().textContent = format(res.health);
+                row.insertCell().textContent = format(res.netIncome);
+            });
+
+            resultsTable.classList.remove('hidden');
+        }
+
+        /**
+         * Rysuje wykres słupkowy porównujący Obciążenie.
+         */
+        function drawChart(results, selectedFormKey, minResult) {
+            // ZMIANA: Zmieniono 'const' na 'let', aby umożliwić ponowne przypisanie w bloku if poniżej.
+            let selectedResult = results.find(res => res.form.toLowerCase().includes(selectedFormKey));
+            
+            if (!selectedResult) {
+                // If ryczalt was chosen, find the exact match with rate
+                if (selectedFormKey === 'ryczalt') {
+                    const rate = parseFloat(document.getElementById('ryczalt-rate').value);
+                    const formName = `Ryczałt (${(rate * 100).toFixed(1)}%)`;
+                    selectedResult = results.find(res => res.form === formName);
+                } else {
+                    return; // Błąd w identyfikacji
+                }
+            }
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dane do wykresu
+            const labels = ['Wybrana Forma: ' + selectedResult.form, 'Najtańsza Forma: ' + minResult.form];
+            const data = [selectedResult.totalBurden, minResult.totalBurden];
+            const colors = [CONSTANTS.TAX_SCALE_RATE_LOWER, '#34d399', '#059669']; // Zielenie
+
+            const maxValue = Math.max(...data) * 1.1;
+            const barWidth = 80;
+            const spacing = (canvas.width - 2 * barWidth) / 3;
+            let currentX = spacing;
+            
+            // Ustawienia tekstu
+            ctx.font = '12px Inter';
+            ctx.textAlign = 'center';
+
+            for (let i = 0; i < data.length; i++) {
+                const height = (data[i] / maxValue) * (canvas.height - 40); // 40px margines
+                const y = canvas.height - height - 10;
+                
+                // Rysowanie słupka
+                ctx.fillStyle = (i === 0 && selectedResult === minResult) ? '#34d399' : (i === 0 ? '#4b5563' : '#059669'); // Wybrana (szary/ciemna zieleń) vs. Najtańsza (mocna zieleń)
+                ctx.fillRect(currentX, y, barWidth, height);
+
+                // Rysowanie etykiety (wartość)
+                ctx.fillStyle = '#1f2937';
+                ctx.fillText(data[i].toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + ' PLN', currentX + barWidth / 2, y - 5);
+
+                // Rysowanie etykiety (nazwa formy)
+                ctx.font = '10px Inter';
+                ctx.fillText(labels[i], currentX + barWidth / 2, canvas.height - 5);
+                
+                currentX += barWidth + spacing;
+            }
+
+            // Rysowanie linii bazowej (Oś X)
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height - 10);
+            ctx.lineTo(canvas.width, canvas.height - 10);
+            ctx.strokeStyle = '#d1d5db';
+            ctx.stroke();
+        }
+
+
+        // Uruchomienie domyślnych obliczeń na starcie lub po załadowaniu
+        window.onload = function() {
+            // Ustawienie nasłuchiwania na radio buttony po załadowaniu DOM
+            document.querySelectorAll('input[name="tax-form"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.value === 'ryczalt') {
+                        ryczaltRatesDiv.style.display = 'block';
+                    } else {
+                        ryczaltRatesDiv.style.display = 'none';
+                    }
+                });
+            });
+            // Wywołaj obliczenia, żeby użytkownik zobaczył wstępny wynik
+            // calculate(); 
+        }
+
+    </script>
